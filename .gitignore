@@ -1,0 +1,49 @@
+# .gitignore tells Git which generated, temporary, or sensitive files not to track.
+# Note: .gitkeep files, benchmarks/results/*.json, and benchmarks/sessions/ logs are
+# intentionally NOT ignored because empty folder placeholders and benchmark/session logs
+# are committed as repository structure and evidence.
+
+# --- C / C++ build output ---
+# Ignore CMake build folders, compiled object files, libraries, and executables.
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.out
+
+# --- CUDA artifacts ---
+# Ignore compiled NVIDIA GPU binaries and intermediate PTX assembly files.
+*.cubin
+*.fatbin
+*.ptx
+
+# --- Python ---
+# Ignore bytecode caches, virtual environments, packaging artifacts, and tool caches.
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Model weights ---
+# Large model weight files should be downloaded locally, never committed to Git.
+*.safetensors
+*.pt
+*.gguf
+*.bin
+models/
+
+# --- Secrets ---
+# Never commit local environment files containing API keys, tokens, or passwords.
+.env
+
+# --- Editor and OS files ---
+# Ignore personal IDE settings and operating-system thumbnail/metadata files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
