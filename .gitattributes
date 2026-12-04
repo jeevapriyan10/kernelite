@@ -1,0 +1,19 @@
+# .gitattributes controls how Git handles line endings and binary files across platforms
+# (for example, keeping Linux/WSL2 and Windows checkouts consistent).
+
+# Automatically detect text files and normalize their line endings to LF (\n).
+# This prevents Windows CRLF (\r\n) endings from sneaking into source files.
+* text=auto eol=lf
+
+# Always treat shell scripts as text with LF endings, because bash fails on CRLF.
+*.sh text eol=lf
+
+# Mark binary files so Git does not try to diff them or alter their bytes for line endings.
+# Images and documents:
+*.png binary
+*.jpg binary
+*.pdf binary
+# Compiled shared libraries, static archives, and object files:
+*.so binary
+*.a binary
+*.o binary

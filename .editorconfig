@@ -1,0 +1,26 @@
+# .editorconfig keeps basic formatting (encoding, line endings, indentation) consistent
+# across different code editors and IDEs.
+
+# Stop looking for .editorconfig files in parent directories above this repository root.
+root = true
+
+# Default rules applied to every file unless overridden below.
+[*]
+# Save files as UTF-8 text.
+charset = utf-8
+# Use Unix-style LF (\n) line endings so scripts and builds behave consistently.
+end_of_line = lf
+# End every file with a single trailing newline, as POSIX tools expect.
+insert_final_newline = true
+# Remove accidental trailing spaces at the end of lines.
+trim_trailing_whitespace = true
+
+# C++, CUDA, and Python source/header files use 4 spaces per indent level.
+[*.{cpp,h,hpp,cu,cuh,py}]
+indent_style = space
+indent_size = 4
+
+# YAML, JSON, TOML, and Markdown files use 2 spaces per indent level.
+[*.{yml,yaml,json,toml,md}]
+indent_style = space
+indent_size = 2
