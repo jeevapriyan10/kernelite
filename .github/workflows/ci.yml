@@ -1,0 +1,97 @@
+# GitHub Actions CI workflow for Kernelite (CPU runner).
+# Runs release builds across GCC and Clang, ASan/UBSan sanitizers, clang-format, and clang-tidy.
+
+name: CI
+
+# Trigger CI on pushes to main and on every pull request targeting any branch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Follow least-privilege principle: jobs only need read access to repository contents.
+permissions:
+  contents: read
+
+# Cancel older in-progress CI runs for the same branch/PR when new commits are pushed.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Job 1: Build and run unit tests in Release mode with both GCC (g++) and Clang (clang++).
+  build-test:
+    name: "build-test (${{ matrix.cxx }})"
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        cxx: [g++, clang++]
+    # Tell CMake which C++ compiler to use via the standard CXX environment variable.
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build and lint toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build clang clang-format clang-tidy
+
+      - name: Configure (release preset)
+        run: cmake --preset release
+
+      - name: Build (release preset)
+        run: cmake --build --preset release
+
+      - name: Run unit tests (release preset)
+        run: ctest --preset release
+
+  # Job 2: Build and run unit tests with AddressSanitizer and UndefinedBehaviorSanitizer.
+  sanitizers:
+    name: sanitizers
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build and lint toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build clang clang-format clang-tidy
+
+      - name: Configure (sanitize preset)
+        run: cmake --preset sanitize
+
+      - name: Build (sanitize preset)
+        run: cmake --build --preset sanitize
+
+      - name: Run unit tests (sanitize preset)
+        run: ctest --preset sanitize
+
+  # Job 3: Verify C/C++/CUDA formatting with clang-format and static analysis with clang-tidy.
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build and lint toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build clang clang-format clang-tidy
+
+      - name: Check C/C++/CUDA formatting (clang-format)
+        run: |
+          git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hh' '*.hpp' '*.hxx' '*.cu' '*.cuh' \
+            | xargs -r clang-format --dry-run --Werror
+
+      - name: Configure (tidy preset)
+        run: cmake --preset tidy
+
+      - name: Build and run clang-tidy (tidy preset)
+        run: cmake --build --preset tidy
