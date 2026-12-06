@@ -1,0 +1,25 @@
+# clang-format configuration for Kernelite C++ and CUDA code.
+# Format files automatically with: clang-format -i <file>
+
+# Inherit LLVM formatting defaults (pointer alignment, brace style, spacing).
+BasedOnStyle: LLVM
+
+# Use 4 spaces per indentation level (matching .editorconfig).
+IndentWidth: 4
+
+# Wrap lines at 100 columns so code stays readable side-by-side.
+ColumnLimit: 100
+
+# Group and sort #include directives into clean blocks separated by blank lines.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # 1. Project headers under "kernelite/..." (after the matched main header at priority 0).
+  - Regex: '^"kernelite/.*"'
+    Priority: 1
+  # 2. Other local quoted headers.
+  - Regex: '^".*"'
+    Priority: 2
+  # 3. Third-party and standard-library angle-bracket headers.
+  - Regex: '^<.*>'
+    Priority: 3

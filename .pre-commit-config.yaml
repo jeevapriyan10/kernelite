@@ -1,0 +1,33 @@
+# Pre-commit hooks automatically check and fix formatting before each `git commit`.
+# Install locally with: pre-commit install
+
+# Never modify the upstream Apache-2.0 LICENSE or the living build-plan document.
+exclude: ^(LICENSE|docs/build-plan\.md)$
+
+repos:
+  # Standard file-hygiene checks from the official pre-commit-hooks repository.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # Remove stray spaces at the end of lines.
+      - id: trailing-whitespace
+      # Ensure every text file ends with a single newline.
+      - id: end-of-file-fixer
+      # Validate YAML syntax (catches broken CI or config files before commit).
+      - id: check-yaml
+      # Reject files containing unresolved Git merge conflict markers.
+      - id: check-merge-conflict
+      # Normalize line endings to Unix LF so Windows CRLF does not sneak in.
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      # Prevent accidentally committing huge files such as model weights.
+      - id: check-added-large-files
+
+  # Local hook using the system-installed clang-format to format C, C++, and CUDA files.
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: clang-format
+        language: system
+        entry: clang-format -i
+        types_or: [c, c++, cuda]
