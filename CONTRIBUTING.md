@@ -26,6 +26,33 @@ Examples:
 - **One pull request per module:** Keep each PR focused on a single module so diffs remain small and reviewable.
 - **Squash merge:** Merge pull requests using **squash merge** so `main` has one clean commit per module.
 
+## Local Setup, Presets, and Formatting
+
+Install the pre-commit hooks once after cloning so formatting and file hygiene are checked automatically before every commit:
+
+```bash
+pre-commit install
+```
+
+Build and test locally with CMake presets (`CMakePresets.json`):
+
+- `cmake --preset debug && cmake --build --preset debug && ctest --preset debug` — Debug build + GoogleTest suite.
+- `cmake --preset release && cmake --build --preset release && ctest --preset release` — Release build + GoogleTest suite.
+- `cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize` — Debug build with AddressSanitizer and UndefinedBehaviorSanitizer.
+- `cmake --preset tidy && cmake --build --preset tidy` — Runs `clang-tidy` on `core/` sources.
+- `clang-format --dry-run --Werror <files>` — Checks C/C++/CUDA formatting without modifying files.
+
+## C++ Naming Convention
+
+All C++ code lives inside `namespace kernelite` and follows these naming rules (enforced by `.clang-tidy`):
+
+- **Files:** `snake_case` (e.g., `version.h`, `smoke_test.cpp`)
+- **Types (classes, structs, enums, aliases, template parameters):** `PascalCase`
+- **Functions, variables, namespaces:** `snake_case`
+- **Constants (`const`/`constexpr`/enum values):** `kPascalCase`
+- **Private and protected data members:** `snake_case_` (trailing underscore)
+- **Macros:** `KERNELITE_UPPER_SNAKE`
+
 ## Benchmark & Performance Claims
 
 Never type, guess, or invent performance numbers in documentation, commit messages, or pull requests. Every published measurement must come directly from a committed JSON result file in `benchmarks/results/` (paired with its hardware and environment metadata).

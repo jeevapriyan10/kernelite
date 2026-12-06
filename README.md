@@ -1,10 +1,33 @@
 # Kernelite
 
+[![CI](https://github.com/jeevapriyan10/kernelite/actions/workflows/ci.yml/badge.svg)](https://github.com/jeevapriyan10/kernelite/actions/workflows/ci.yml)
+
 Kernelite is an open-source, hardware-agnostic inference engine for decoder-only transformer large language models (LLMs). It combines a C++20 paged KV-cache allocator (which splits attention cache memory into fixed-size blocks mapped by per-request block tables to limit memory waste), a custom CUDA decode-attention kernel developed in measured optimization stages, and a continuous-batching scheduler that updates the active batch at every token step. It also provides a plain C++ CPU reference backend implementing the same algorithm so the entire engine can be built, tested, and demonstrated on a laptop without an NVIDIA GPU. Around these core components sit a model runner for open-weight models, a CLI, an OpenAI-compatible REST server, and an ablation-based benchmark harness.
 
 ## Status
 
-> **Under construction:** Kernelite is currently at the repository-foundation stage (Module M0). No engine code, kernels, or performance results exist yet.
+> **Under construction:** Kernelite is currently at Module M1 (CMake build system, GoogleTest harness, formatting/linting, and CI skeleton). No inference engine code, kernels, or performance results exist yet.
+
+## Build and test
+
+Kernelite uses `CMakePresets.json` with Ninja so every developer and CI job runs the exact same configurations:
+
+- **Debug** (unoptimized, full debug symbols for `gdb`):
+  ```bash
+  cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+  ```
+- **Release** (optimized `-O3` build, also used in CI):
+  ```bash
+  cmake --preset release && cmake --build --preset release && ctest --preset release
+  ```
+- **Sanitizers** (Debug build with AddressSanitizer and UndefinedBehaviorSanitizer enabled globally):
+  ```bash
+  cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize
+  ```
+- **Static analysis** (Debug build running `clang-tidy` on `core/` sources):
+  ```bash
+  cmake --preset tidy && cmake --build --preset tidy
+  ```
 
 ## Repository Layout
 

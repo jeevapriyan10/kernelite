@@ -16,10 +16,25 @@ Kernelite is a hardware-agnostic LLM inference engine built around a C++20 paged
 
 ### C++ / CUDA
 - Use **C++20**, compiled with `-Wall -Wextra -Wpedantic -Werror`.
-- Enforce **`clang-format`** and **`clang-tidy`**.
+- Enforce **`clang-format`** and **`clang-tidy`** (`clang-tidy` runs on `core/` sources via `KERNELITE_CLANG_TIDY`, never on tests or fetched dependencies).
+- **Naming convention** (all C++ code lives in `namespace kernelite`, enforced in `.clang-tidy`):
+  - Files: `snake_case`
+  - Types (classes, structs, enums, aliases, template parameters): `PascalCase`
+  - Functions, variables, namespaces: `snake_case`
+  - Constants: `kPascalCase`
+  - Private and protected data members: `snake_case_` (trailing underscore)
+  - Macros: `KERNELITE_UPPER_SNAKE`
+- **Sanitizer policy:** When `KERNELITE_SANITIZE=ON` (preset `sanitize`), apply `-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all` as global compile and link options *before* fetching dependencies so GoogleTest and other dependencies are instrumented consistently alongside Kernelite.
 - Use **RAII** for every resource (device memory, streams, events). No raw `new`/`delete` or unowned `cudaMalloc` outside the pool wrapper.
 - Wrap every CUDA runtime call in `CUDA_CHECK(...)` and check for errors after every kernel launch.
 - Give every CUDA kernel a header comment describing: purpose, grid/block layout, memory access pattern, assumptions (alignment, `head_dim`), and the bytes-moved formula used for bandwidth calculations.
+
+### Build, Test, and Lint Commands
+- `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`
+- `cmake --preset release && cmake --build --preset release && ctest --preset release`
+- `cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize`
+- `cmake --preset tidy && cmake --build --preset tidy`
+- `clang-format --dry-run --Werror <c/cpp files>`
 
 ### Python
 - Target **Python 3.10+** with **type hints** throughout.
