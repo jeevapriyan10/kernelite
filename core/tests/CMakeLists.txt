@@ -1,5 +1,6 @@
 # Unit tests for the C++20 core library using GoogleTest.
 add_executable(kernelite_core_tests
+    block_manager_test.cpp
     smoke_test.cpp
 )
 
