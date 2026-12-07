@@ -1,6 +1,7 @@
 # Core C++20 library (Block Manager, Scheduler, and shared engine core).
 # Layering rule: core/ must never depend on CUDA or PyTorch.
 add_library(kernelite_core STATIC
+    src/block_manager.cpp
     src/version.cpp
 )
 
